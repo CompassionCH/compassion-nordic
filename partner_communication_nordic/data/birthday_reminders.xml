@@ -54,7 +54,7 @@
         <field name="trg_date_range">-20</field>
         <field
       name="filter_domain"
-    >[('product_id.categ_id', '=', ref('sponsorship_compassion.gift_type_birthday').id), ('parent_state', '=', 'posted'), ('move_id.payment_mode_id', '=', 'Autogiro'),('invoice_date', '>=', '2026-03-01')]</field>
+    >[('product_id.categ_id', '=', ref('sponsorship_compassion.gift_type_birthday').id), ('parent_state', '=', 'posted'), ('move_id.payment_mode_id', '=', 'Autogiro'),('contract_id.birthday_invoice', '>', 0),('invoice_date', '>=', '2026-03-01')]</field>
         <field
       name="action_server_ids"
       eval="[(4, ref('partner_communication_nordic.send_birthday_thankyou'))]"
