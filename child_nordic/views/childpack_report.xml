@@ -1,16 +1,20 @@
 <odoo>
-    <!-- T3372 The text printed on the pre-printed CIF front page was too high -->
+    <!-- T3372 The text printed on the pre-printed CIF front page was too high.
+         Only applies to the printed version: the digital version uses a
+         background image whose headings are already aligned with the base CSS. -->
     <template
     id="childpack_style_nordic"
     inherit_id="child_compassion.childpack_style"
   >
         <xpath expr="//style" position="inside">
-            .summary {
-                top: 182mm;
-            }
-            .summary_field.name {
-                top: 2mm;
-            }
+            <t t-if="not is_pdf">
+                .summary {
+                    top: 182mm;
+                }
+                .summary_field.name {
+                    top: 1mm;
+                }
+            </t>
         </xpath>
     </template>
 </odoo>
