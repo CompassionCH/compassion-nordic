@@ -40,6 +40,7 @@
         "partner_communication_compassion",
         # OCA/social
         "mass_mailing_partner",
+        "mail_tracking",
     ],
     "external_dependencies": {"python": ["pdf2image"]},
     "data": [

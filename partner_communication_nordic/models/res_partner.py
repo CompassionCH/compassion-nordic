@@ -19,6 +19,24 @@ class ResPartner(models.Model):
 
     contact_address_inline = fields.Char(tracking=False)
 
+    @api.depends("email")
+    def _compute_email_score_and_count(self):
+        """mail_tracking only computes the tracking emails count for
+        administrators, which hides the smart button for everybody else.
+        Compute it as well for the sponsorship users who can see the button.
+        """
+        super()._compute_email_score_and_count()
+        user = self.env.user
+        if user.has_group("base.group_system") or not user.has_group(
+            "child_compassion.group_sponsorship"
+        ):
+            return
+        tracking_obj = self.env["mail.tracking.email"].sudo()
+        for partner in self.filtered("email"):
+            partner.tracking_emails_count = tracking_obj.search_count(
+                [("recipient_address", "=", partner.email.lower())]
+            )
+
     def _get_salutation_sv_SE(self):
         self.ensure_one()
         res = "Hej"
