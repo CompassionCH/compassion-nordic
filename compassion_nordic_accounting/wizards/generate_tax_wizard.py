@@ -226,7 +226,6 @@ class GenerateTaxWizard(models.TransientModel):
             indent="   ", encoding="UTF-8"
         )
 
-        base_url = self.env["ir.config_parameter"].get_param("web.base.url")
         attachment_obj = self.env["ir.attachment"]
 
         # Create attachment
@@ -244,7 +243,7 @@ class GenerateTaxWizard(models.TransientModel):
         # Return download action
         return {
             "type": "ir.actions.act_url",
-            "url": f"{base_url}{download_url}",
+            "url": download_url,
             "target": "new",
         }
 
