@@ -17,7 +17,7 @@ from stdnum import luhn
 
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 FIRST_YEAR = (
     "odoo.addons.compassion_sweden_payment.wizards.generate_tax_wizard"
@@ -219,6 +219,21 @@ class TestSwedenTaxFile(TransactionCase):
         self.assertEqual(self._state(self.adult), "valid")
         self.assertFalse(self._state(self.below_year), "Below 2000 a year")
         self.assertFalse(self._state(self.company_ok))
+
+    def test_accountant_without_settings_access(self):
+        """T3756 An accountant who is not an Odoo administrator can generate
+        the file (the download link needs no system parameter)."""
+        accountant = new_test_user(
+            self.env,
+            "t3756_accountant",
+            groups="base.group_user,account.group_account_manager",
+            company_id=self.company.id,
+            company_ids=self.company.ids,
+        )
+        self.assertFalse(accountant.has_group("base.group_system"))
+        self.env = self.env(user=accountant)
+        attachment, result = self._generate("individual")
+        self.assertIn(self.adult.social_sec_nr.replace("-", ""), result)
 
     def test_companies(self):
         # The tax year is last year: pretend company gifts count from then

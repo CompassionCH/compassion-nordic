@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from datetime import date
 
 from odoo import Command
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 NS = "{urn:ske:fastsetting:innsamling:gavefrivilligorganisasjon:v2}"
 
@@ -115,3 +115,22 @@ class TestNorwayTaxFile(TransactionCase):
                 "T3700 AS": [("organisasjonsnummer", "988077917")],
             },
         )
+
+    def test_accountant_without_settings_access(self):
+        """T3756 An accountant who is not an Odoo administrator can generate
+        the file (the download link needs no system parameter)."""
+        accountant = new_test_user(
+            self.env,
+            "t3756_accountant_no",
+            groups="base.group_user,account.group_account_manager",
+            company_id=self.company.id,
+            company_ids=self.company.ids,
+        )
+        self.assertFalse(accountant.has_group("base.group_system"))
+        wizard = (
+            self.env["generate.tax.wizard"]
+            .with_user(accountant)
+            .create({"tax_year": str(self.year)})
+        )
+        action = wizard.generate_tax()
+        self.assertRegex(action["url"], r"^/web/content/\d+\?download=true$")
