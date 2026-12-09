@@ -188,6 +188,15 @@ class TestSponsorshipPlanNordic(PlanChoiceCase):
 
     def setUp(self):
         super().setUp()
+        # An available, unreserved child: a wizard only finishes on such a
+        # child (my_compassion's _my2_child_still_available).
+        self.child.write(
+            {
+                "state": self.env["compassion.child"]._available_states()[0],
+                "website_reservation_date": False,
+                "website_reservation_id": False,
+            }
+        )
         # child_sponsored drives the GMC hold state, outside of what is
         # tested here.
         patcher = patch.object(
