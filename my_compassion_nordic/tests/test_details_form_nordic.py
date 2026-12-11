@@ -80,7 +80,9 @@ class TestDetailsFormNordic(HttpCase, DigitalSeamCase):
 
         self.assertIn("/my2/new-sponsorship/complete-details", html)
         self.assertIn('value="Anna"', html)
-        self.assertIn("Personnummer (for gift reporting to Skatteverket)", html)
+        self.assertIn(
+            "Personnummer (optional, for gift reporting to Skatteverket)", html
+        )
         self.assertNotIn("All set", html)
 
     def test_form_has_no_later_and_no_address(self):

@@ -84,10 +84,10 @@ Nordic version of the post-payment sponsor details form.
     <xpath expr="//div[hasclass('h4')]/following-sibling::div[1]" position="replace">
       <t t-if="not sponsorship._my2_details_mandatory()">$0</t>
       <t t-else="">
-        <div class="mb-1 text-center text-lg-start tiny-text text-mid-grey">
+        <div class="mb-1 text-center text-lg-start body-small text-low-black">
           Please fill in your details so we can manage your new sponsorship.
         </div>
-        <div class="mb-3 text-center text-lg-start tiny-text text-mid-grey">
+        <div class="mb-3 text-center text-lg-start body-small text-low-black">
           If someone else will write the letters, enter their name instead.
         </div>
       </t>
@@ -112,7 +112,7 @@ Nordic version of the post-payment sponsor details form.
           <t t-set="label">
             <t
               t-if="ssn_country == 'SE'"
-            >Personnummer (for gift reporting to Skatteverket)</t>
+            >Personnummer (optional, for gift reporting to Skatteverket)</t>
             <t
               t-elif="ssn_country == 'NO'"
             >Fødselsnummer (for gift reporting to Skatteetaten)</t>
@@ -127,12 +127,10 @@ Nordic version of the post-payment sponsor details form.
             autocomplete="off"
             t-att-value="details_prefill.get('social_sec_nr')"
           />
-          <div class="body-small text-low-black mt-1">
+          <!-- Sweden: the label says it is optional and what it is for (T3783) -->
+          <div t-if="ssn_country != 'SE'" class="body-small text-low-black mt-1">
             <t
-              t-if="ssn_country == 'SE'"
-            >Optional, and always the payer's own number, even when someone else writes the letters. We only use it to report your gift to Skatteverket, so you get your tax deduction. Once we have it, the report is made automatically and cannot be declined.</t>
-            <t
-              t-elif="ssn_country == 'NO'"
+              t-if="ssn_country == 'NO'"
             >Optional, and always the payer's own number, even when someone else writes the letters. We only use it to report your gift to Skatteetaten, so you get your tax deduction.</t>
             <t
               t-else=""
