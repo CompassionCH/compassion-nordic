@@ -593,3 +593,13 @@ msgstr "Fadderskap av typen Write&Pray erbjuds inte här."
 #: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_details_ssn
 msgid "Personnummer (optional, for gift reporting to Skatteverket)"
 msgstr "Personnummer (valfritt, för gåvorapportering till Skatteverket)"
+
+#. module: my_compassion_nordic
+#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_login_prompt_nordic
+msgid "Already a sponsor?"
+msgstr "Är du redan fadder?"
+
+#. module: my_compassion_nordic
+#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_login_prompt_nordic
+msgid "Log in to MyCompassion"
+msgstr "Logga in på MyCompassion"
