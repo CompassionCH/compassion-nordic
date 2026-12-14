@@ -49,7 +49,10 @@ class RecurringContract(models.Model):
             if spo.correspondent_id.id != spo.partner_id.id:
                 corresp = spo.correspondent_id
                 payer = spo.partner_id
-                if corresp.contact_address != payer.contact_address:
+                if (
+                    corresp.email_normalized != payer.email_normalized
+                    or corresp.contact_address != payer.contact_address
+                ):
                     spo._send_new_dossier()
                     spo._send_new_dossier(correspondent=False)
                     continue
