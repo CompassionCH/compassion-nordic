@@ -353,12 +353,6 @@ msgid "Fødselsnummer (for gift reporting to Skatteetaten)"
 msgstr "Fødselsnummer (för gåvorapportering till Skatteetaten)"
 
 #. module: my_compassion_nordic
-#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_details_form_nordic
-msgid "If someone else will write the letters, enter their name instead."
-msgstr ""
-"Om brevskrivningen ska skötas av någon annan, fyll i det namnet i stället."
-
-#. module: my_compassion_nordic
 #: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_thank_you_title_nordic
 msgid "Thank you for becoming the sponsor of"
 msgstr "Tack för att du har blivit fadder till"
@@ -603,3 +597,13 @@ msgstr "Är du redan fadder?"
 #: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_login_prompt_nordic
 msgid "Log in to MyCompassion"
 msgstr "Logga in på MyCompassion"
+
+#. module: my_compassion_nordic
+#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_all_set_contact_nordic
+msgid "Received"
+msgstr "Mottagen"
+
+#. module: my_compassion_nordic
+#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_all_set_contact_nordic
+msgid "Didn't receive an e-mail? Contact us at:"
+msgstr "Har du inte fått något mail? Kontakta oss på:"
