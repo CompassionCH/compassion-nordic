@@ -52,9 +52,8 @@ Nordic version of the post-payment sponsor details form.
       <t t-else="">$0</t>
     </xpath>
   </template>
-  <!-- While the form shows, the card of the child above it gives no reason
-       for the form: the form's own intro says what the details are for.
-       The card keeps its title and photo. -->
+  <!-- While the form shows, the card of the child above it goes: its title
+       alone says nothing the page title doesn't (T3783). -->
   <template
     id="my2_new_sponsorship_thank_you_letter_card_nordic"
     inherit_id="my_compassion.my2_new_sponsorship_thank_you_page"
@@ -62,11 +61,24 @@ Nordic version of the post-payment sponsor details form.
     priority="99"
   >
     <xpath
-      expr="//t[@t-set='top_class'][@t-value=&quot;'ns-letter-card'&quot;]/../t[@t-set='subtext'][last()]"
-      position="after"
+      expr="//t[@t-set='top_class'][@t-value=&quot;'ns-letter-card'&quot;]/.."
+      position="replace"
     >
-      <t t-if="sponsorship._my2_details_mandatory()" t-set="subtext" t-value="False" />
+      <t t-if="not sponsorship._my2_details_mandatory()">$0</t>
     </xpath>
+  </template>
+  <!-- A logged-in sponsor's thank-you ends on its title and the email line:
+       no invitation to review the communication preferences (T3783). -->
+  <template
+    id="my2_new_sponsorship_thank_you_no_preferences_nordic"
+    inherit_id="my_compassion.my2_new_sponsorship_thank_you_page"
+    name="New Sponsorship Thank You Without Preferences - Nordic"
+    priority="99"
+  >
+    <xpath
+      expr="//t[@t-elif='request.env.user._is_public()']/following-sibling::t[@t-else][1]"
+      position="replace"
+    />
   </template>
   <template
     id="my2_new_sponsorship_details_form_nordic"
@@ -85,10 +97,10 @@ Nordic version of the post-payment sponsor details form.
     <xpath expr="//div[hasclass('h4')]/following-sibling::div[1]" position="replace">
       <t t-if="not sponsorship._my2_details_mandatory()">$0</t>
       <t t-else="">
-        <div class="mb-1 text-center text-lg-start tiny-text text-mid-grey">
+        <div class="mb-1 text-center text-lg-start body-small text-low-black">
           Please fill in your details so we can manage your new sponsorship.
         </div>
-        <div class="mb-3 text-center text-lg-start tiny-text text-mid-grey">
+        <div class="mb-3 text-center text-lg-start body-small text-low-black">
           If someone else will write the letters, enter their name instead.
         </div>
       </t>
@@ -113,7 +125,7 @@ Nordic version of the post-payment sponsor details form.
           <t t-set="label">
             <t
               t-if="ssn_country == 'SE'"
-            >Personnummer (for gift reporting to Skatteverket)</t>
+            >Personnummer (optional, for gift reporting to Skatteverket)</t>
             <t
               t-elif="ssn_country == 'NO'"
             >Fødselsnummer (for gift reporting to Skatteetaten)</t>
@@ -128,12 +140,10 @@ Nordic version of the post-payment sponsor details form.
             autocomplete="off"
             t-att-value="details_prefill.get('social_sec_nr')"
           />
-          <div class="body-small text-low-black mt-1">
+          <!-- Sweden: the label says it is optional and what it is for (T3783) -->
+          <div t-if="ssn_country != 'SE'" class="body-small text-low-black mt-1">
             <t
-              t-if="ssn_country == 'SE'"
-            >Optional, and always the payer's own number, even when someone else writes the letters. We only use it to report your gift to Skatteverket, so you get your tax deduction. Once we have it, the report is made automatically and cannot be declined.</t>
-            <t
-              t-elif="ssn_country == 'NO'"
+              t-if="ssn_country == 'NO'"
             >Optional, and always the payer's own number, even when someone else writes the letters. We only use it to report your gift to Skatteetaten, so you get your tax deduction.</t>
             <t
               t-else=""
@@ -141,6 +151,22 @@ Nordic version of the post-payment sponsor details form.
           </div>
         </t>
       </t>
+    </xpath>
+  </template>
+
+  <!-- First step: speak to existing sponsors, who often never logged in to
+       MyCompassion and would otherwise sign up again (T3783). -->
+  <template
+    id="my2_new_sponsorship_login_prompt_nordic"
+    inherit_id="my_compassion.my2_new_sponsorship_login_prompt"
+    name="New Sponsorship Login Prompt - Nordic"
+    priority="99"
+  >
+    <xpath expr="//div" position="replace">
+      <div class="mb-3 p-3 rounded-lg bg-light-blue tiny-text">
+        Already a sponsor?
+        <a t-att-href="login_url_redirect" class="tiny-text bold text-core-blue">Log in to MyCompassion</a>
+      </div>
     </xpath>
   </template>
 </odoo>

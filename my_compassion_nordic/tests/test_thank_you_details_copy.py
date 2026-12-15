@@ -136,15 +136,15 @@ class TestThankYouDetailsCopy(HttpCase, DigitalSeamCase):
         )
         self.assertNotIn("writes to you by name", after_token)
 
-    def test_letter_card_gives_no_reason_for_the_form(self):
-        """The card of the child keeps its title, and gives no reason of its
-        own: the form's intro says what the details are for."""
+    def test_letter_card_hidden_while_form_shows(self):
+        """The card of the child goes while the form shows: the page title
+        already names the child, and the form's intro says what it is for."""
         name = self.child.preferred_name
         for gender in LETTER_CARD_REASON:
             with self.subTest(gender=gender):
                 self.child.gender = gender
                 text = _text(self._open_form("en_US"))
-                self.assertIn(f"{name} is expecting your letter", text)
+                self.assertNotIn(f"{name} is expecting your letter", text)
                 self.assertNotIn("writes back by name", text)
 
     def test_page_without_the_form_keeps_its_title(self):
