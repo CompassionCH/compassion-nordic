@@ -1,5 +1,4 @@
 import logging
-import unicodedata
 
 from psycopg2 import OperationalError
 
@@ -46,7 +45,7 @@ class RecurringContract(models.Model):
     def _my2_details_mandatory(self):
         """The details form is a required step on the Nordic sites: it stays
         due after Stripe supplied the payer's name, so the sponsor still
-        confirms who writes to the child and gives their national identity
+        says who writes to the child and gives their national identity
         number, and it has no "do this later"."""
         self.ensure_one()
         return True
@@ -86,59 +85,50 @@ class RecurringContract(models.Model):
                 vals["social_sec_nr"] = normalized
         return vals
 
+    def _my2_known_payer_name(self):
+        """The payer's (firstname, lastname), or two empty strings while
+        either is unknown: an Autogiro signup, or a card name of one word."""
+        self.ensure_one()
+        payer = self.partner_id.sudo()
+        if payer.my2_name_placeholder:
+            cardholder = self._my2_cardholder_name()
+            names = payment_utils.split_partner_name(cardholder) if cardholder else ()
+        else:
+            names = (payer.firstname, payer.lastname)
+        return tuple(names) if names and all(names) else ("", "")
+
     def _my2_apply_details(self, values):
         """Save the details form, keeping the payer and the letter writer apart.
 
-        The payer (partner_id) is who Stripe charged. Their name, once Stripe
-        supplied it, is the one the tax report and the gift receipts carry,
-        together with the national identity number. The form's name is who
-        writes to the child, and the form says to enter someone else's name
-        when they do.
+        The payer (partner_id) is who was charged, and whose name the tax
+        report carries: a name already known is never replaced by the form's.
 
-        - Stripe reported a name the payer does not carry yet (the payment
-          is only authorised, or post-processing has not run): it is applied
-          first, so the payer is who Stripe charged before anything below.
-        - The payer still carries the placeholder (Stripe sent no name): the
-          form's name is the payer's, as on every other site.
-        - The form keeps the payer's name (_same_person): written on the
-          payer, which corrects a split, the accents a card name lacks, or a
-          card name of a single word.
-        - Another name: that person becomes the contract's correspondent,
-          with the phone number. The payer keeps their name and gets only
-          the identity number, and sees the sponsorship in their portal with
-          its letters, which they may write (portal_sponsorships
-          "all_info"): the letter writer has no email nor account. The
-          correspondent change syncs with GMC, so it runs as a queue job
-          (_my2_assign_letter_writer): a GMC failure must never turn the
-          sponsor's submission into an error page.
+        The letter writer, when the sponsor ticked that someone else writes,
+        becomes the correspondent. The payer still sees the sponsorship and
+        its letters in their portal ("all_info"). That change syncs with GMC,
+        so it runs as a queue job: a GMC failure must never turn the
+        sponsor's submission into an error page.
         """
         self.ensure_one()
         payer = self.partner_id.sudo()
-        firstname = values.get("firstname") or ""
-        lastname = values.get("lastname") or ""
-        stripe_name = payer.my2_name_placeholder and self._my2_cardholder_name()
-        if stripe_name:
-            payer._my2_replace_placeholder_name(
-                *payment_utils.split_partner_name(stripe_name)
+        firstname, lastname = self._my2_known_payer_name()
+        if not firstname:
+            firstname = values.get("firstname") or ""
+            lastname = values.get("lastname") or ""
+            if not payer.my2_name_placeholder and firstname and lastname:
+                # a card name of one word, which the sponsor completed
+                payer.write({"firstname": firstname, "lastname": lastname})
+        if values.get("separate_writer"):
+            letter_writer = self._my2_create_letter_writer(values)
+            payer.portal_sponsorships = "all_info"
+            self.sudo().with_delay_sh(
+                "_my2_assign_letter_writer",
+                letter_writer.id,
+                description="Assign the letter writer of a MyCompassion signup",
+                identity_key=f"{self._name}._my2_assign_letter_writer.{self.id}",
             )
-        if payer.my2_name_placeholder:
-            return super()._my2_apply_details(values)
-        if _same_person(payer.firstname, payer.lastname, firstname, lastname):
-            if (payer.firstname or "", payer.lastname or "") != (firstname, lastname):
-                payer.write(
-                    {"firstname": firstname or False, "lastname": lastname or False}
-                )
-            return super()._my2_apply_details(values)
-        letter_writer = self._my2_create_letter_writer(values)
-        payer.portal_sponsorships = "all_info"
-        self.sudo().with_delay_sh(
-            "_my2_assign_letter_writer",
-            letter_writer.id,
-            description="Assign the letter writer of a MyCompassion signup",
-            identity_key=f"{self._name}._my2_assign_letter_writer.{self.id}",
-        )
         return super()._my2_apply_details(
-            {**values, "firstname": "", "lastname": "", "phone": ""}
+            {**values, "firstname": firstname, "lastname": lastname}
         )
 
     def _my2_assign_letter_writer(self, letter_writer_id):
@@ -289,53 +279,14 @@ class RecurringContract(models.Model):
             .sudo()
             .create(
                 {
-                    "firstname": values.get("firstname") or False,
-                    "lastname": values.get("lastname") or False,
-                    "phone": values.get("phone") or False,
+                    "firstname": values["writer_firstname"],
+                    "lastname": values["writer_lastname"],
+                    "email": values["writer_email"],
+                    # typed by the payer: signup must not link an account to it
+                    "my2_email_unverified": True,
                     "lang": payer.lang,
                     "country_id": payer.country_id.id,
                     "spoken_lang_ids": [(6, 0, payer.spoken_lang_ids.ids)],
                 }
             )
         )
-
-
-# Letters NFKD cannot split from their diacritic.
-_PLAIN_LETTERS = str.maketrans({"ø": "o", "æ": "ae", "ß": "ss", "-": " "})
-# How a card spells the Nordic letters it lacks: Sørensen as SOERENSEN,
-# Åsa as AASA, Ærø as AEROE. Folded on both sides, so either spelling of a
-# name compares equal.
-_DIGRAPHS = (("aa", "a"), ("ae", "a"), ("oe", "o"), ("ue", "u"))
-
-
-def _name_words(firstname, lastname):
-    """A name's words, compared without case, spacing, hyphens or
-    diacritics, and with the card spellings of Nordic letters folded."""
-    name = f"{firstname or ''} {lastname or ''}".casefold().translate(_PLAIN_LETTERS)
-    plain = "".join(
-        char
-        for char in unicodedata.normalize("NFKD", name)
-        if not unicodedata.combining(char)
-    )
-    for digraph, letter in _DIGRAPHS:
-        plain = plain.replace(digraph, letter)
-    return plain.split()
-
-
-def _same_person(payer_firstname, payer_lastname, firstname, lastname):
-    """Whether the name typed on the details form is the payer's own.
-
-    The same words, in any order, so a different split or restored accents
-    are the same person. Beyond that, only a card name of a single word may
-    be completed, and only when it stays the first name ("Pekka" ->
-    "Pekka Virtanen"): a longer name that merely contains the payer's
-    ("Johan Svensson" -> "Karl Johan Svensson") is as likely a son or a
-    namesake, whom the form asks to be entered as the letter writer.
-    """
-    payer_words = _name_words(payer_firstname, payer_lastname)
-    words = _name_words(firstname, lastname)
-    if not payer_words or not words:
-        return False
-    if sorted(payer_words) == sorted(words):
-        return True
-    return len(payer_words) == 1 and words[0] == payer_words[0]

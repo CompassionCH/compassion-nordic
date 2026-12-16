@@ -28,7 +28,7 @@
 {
     "name": "MyCompassion Nordic",
     "summary": "Nordic data & customisation for the my_compassion sponsor portal",
-    "version": "18.0.1.3.2",
+    "version": "18.0.1.3.3",
     "license": "AGPL-3",
     "author": "Compassion Switzerland",
     "website": "https://github.com/CompassionCH/compassion-nordic",
@@ -56,6 +56,7 @@
         "web.assets_frontend": [
             "my_compassion_nordic/static/src/js/stripe_payment_form.esm.js",
             "my_compassion_nordic/static/src/js/sponsorship_plan_choice.esm.js",
+            "my_compassion_nordic/static/src/js/letter_writer_fields.esm.js",
         ],
     },
     "post_init_hook": "post_init_hook",

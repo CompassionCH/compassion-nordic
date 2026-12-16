@@ -3,10 +3,10 @@
 Nordic version of the post-payment sponsor details form.
 
     A required step of the signup (recurring.contract._my2_details_mandatory):
-    no "do this later", and no optional address. Its name fields are prefilled
-    from what Stripe reported and stay editable, because the name typed here
-    is the letter writer's, who may not be the payer (see
-    recurring.contract._my2_apply_details).
+    no "do this later", and no optional address. The payer's name is shown
+    locked once it is known (recurring.contract._my2_known_payer_name), and
+    asked otherwise. A checkbox under the phone number opens the fields of a
+    letter writer who is not the payer (see _my2_apply_details).
 
     It has no heading of its own: the page title above it thanks the
     sponsor, and the form opens on a line saying what the details are for.
@@ -26,8 +26,9 @@ Nordic version of the post-payment sponsor details form.
     field empty and nothing stops them.
 
     Injected data (added to the base form's, see my_compassion):
-    - details_prefill['social_sec_nr']: what the sponsor typed, when the form
-      came back with an error. Never a number already on file.
+    - details_prefill['social_sec_nr'], ['separate_writer'] and ['writer_*']:
+      what the sponsor typed, when the form came back with an error. Never a
+      number already on file.
     - sponsorship ('recurring.contract'): whose company decides both whether
       the field renders at all and which country's number it takes.
 -->
@@ -107,6 +108,100 @@ Nordic version of the post-payment sponsor details form.
     </xpath>
     <xpath expr="//details" position="replace">
       <t t-if="not sponsorship._my2_details_mandatory()">$0</t>
+    </xpath>
+    <!-- The hidden names only satisfy the shared form's required fields: the
+         server keeps the name it knows. -->
+    <xpath expr="//input[@id='details_firstname']/ancestor::div[1]" position="replace">
+      <t t-set="payer_name" t-value="sponsorship._my2_known_payer_name()" />
+      <t t-if="payer_name[0]">
+        <input type="hidden" name="firstname" t-att-value="payer_name[0]" />
+        <input type="hidden" name="lastname" t-att-value="payer_name[1]" />
+        <t t-call="theme_compassion_2025.FormFieldComponent">
+          <t t-set="top_class" t-value="'my-3'" />
+          <t t-set="label">Name</t>
+          <t t-set="input_id" t-value="'details_payer_name'" />
+          <input
+            id="details_payer_name"
+            type="text"
+            class="form-control bg-low-eggshell"
+            t-att-value="' '.join(payer_name)"
+            readonly=""
+          />
+        </t>
+      </t>
+      <t t-else="">$0</t>
+    </xpath>
+    <xpath expr="//input[@id='details_phone']/.." position="after">
+      <div class="my-3 d-flex align-items-center">
+        <input
+          type="checkbox"
+          id="details_separate_writer"
+          name="separate_writer"
+          value="1"
+          class="flex-shrink-0"
+          aria-controls="details_writer_fields"
+          t-att-checked="details_prefill.get('separate_writer')"
+        />
+        <label
+          class="ms-2 mb-0 body-small text-low-black"
+          for="details_separate_writer"
+        >Separate letter writer / someone else will write the letters.</label>
+      </div>
+      <!-- Hidden and disabled, so neither required nor posted, until the box
+           is ticked (letter_writer_fields.esm.js). -->
+      <fieldset
+        id="details_writer_fields"
+        t-att-class="None if details_prefill.get('separate_writer') else 'd-none'"
+        t-att-disabled="None if details_prefill.get('separate_writer') else 'disabled'"
+      >
+        <div class="d-flex flex-column flex-lg-row gap-lg-3">
+          <t t-call="theme_compassion_2025.FormFieldComponent">
+            <t t-set="top_class" t-value="'my-3 flex-fill'" />
+            <t t-set="label">Letter writer's first name</t>
+            <t t-set="input_id" t-value="'details_writer_firstname'" />
+            <input
+              id="details_writer_firstname"
+              type="text"
+              name="writer_firstname"
+              class="form-control"
+              autocomplete="off"
+              t-att-value="details_prefill.get('writer_firstname')"
+              data-validate-type="name"
+              required=""
+            />
+          </t>
+          <t t-call="theme_compassion_2025.FormFieldComponent">
+            <t t-set="top_class" t-value="'my-3 flex-fill'" />
+            <t t-set="label">Letter writer's last name</t>
+            <t t-set="input_id" t-value="'details_writer_lastname'" />
+            <input
+              id="details_writer_lastname"
+              type="text"
+              name="writer_lastname"
+              class="form-control"
+              autocomplete="off"
+              t-att-value="details_prefill.get('writer_lastname')"
+              data-validate-type="name"
+              required=""
+            />
+          </t>
+        </div>
+        <t t-call="theme_compassion_2025.FormFieldComponent">
+          <t t-set="top_class" t-value="'my-3'" />
+          <t t-set="label">Letter writer's e-mail</t>
+          <t t-set="input_id" t-value="'details_writer_email'" />
+          <input
+            id="details_writer_email"
+            type="email"
+            name="writer_email"
+            class="form-control"
+            autocomplete="off"
+            t-att-value="details_prefill.get('writer_email')"
+            data-validate-type="email"
+            required=""
+          />
+        </t>
+      </fieldset>
     </xpath>
   </template>
   <template

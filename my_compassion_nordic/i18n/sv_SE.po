@@ -607,3 +607,37 @@ msgstr "Mottagen"
 #: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_all_set_contact_nordic
 msgid "Didn't receive an e-mail? Contact us at:"
 msgstr "Har du inte fått något mail? Kontakta oss på:"
+
+#. module: my_compassion_nordic
+#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_details_form_nordic
+msgid "Name"
+msgstr "Namn"
+
+#. module: my_compassion_nordic
+#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_details_form_nordic
+msgid "Separate letter writer / someone else will write the letters."
+msgstr "Separat brevskrivare / någon annan ska sköta brevskrivningen."
+
+#. module: my_compassion_nordic
+#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_details_form_nordic
+msgid "Letter writer's first name"
+msgstr "Brevskrivarens förnamn"
+
+#. module: my_compassion_nordic
+#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_details_form_nordic
+msgid "Letter writer's last name"
+msgstr "Brevskrivarens efternamn"
+
+#. module: my_compassion_nordic
+#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_details_form_nordic
+msgid "Letter writer's e-mail"
+msgstr "Brevskrivarens e-post"
+
+#. module: my_compassion_nordic
+#. odoo-python
+#: code:addons/my_compassion_nordic/controllers/my2_sponsorships.py:0
+msgid ""
+"Please enter the letter writer's first name, last name and a valid e-mail "
+"address."
+msgstr ""
+"Fyll i brevskrivarens förnamn, efternamn och en giltig e-postadress."
