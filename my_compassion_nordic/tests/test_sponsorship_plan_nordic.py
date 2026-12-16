@@ -410,7 +410,12 @@ class TestSponsorshipPlanNordic(PlanChoiceCase):
         self.assertTrue(wizard.is_done)
         with self.assertRaisesRegex(ValidationError, "two sponsorship options"):
             wizard.finish_sponsorship()
+        # Any update moves a done wizard back to its last step, which has to
+        # be answered again before the wizard can finish.
         wizard.update({"sponsorship_plus": "1"})
+        self.assertFalse(wizard.is_done)
+        wizard.update({"action": "next"})
+        self.assertTrue(wizard.is_done)
         sponsorship = wizard.finish_sponsorship()
         self.assertIn(
             "fund_gen", sponsorship.contract_line_ids.product_id.mapped("default_code")
