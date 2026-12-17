@@ -1,4 +1,5 @@
 from . import (
+    account_move,
     contract_group,
     contracts,
     new_sponsorship_wizard,
