@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <!-- Nordic doesn't use the Source of sponsorships: optional on the form
+       (new sponsorships still get "Unknown" on save). -->
+  <record id="view_sponsorship_contract_form_source_optional" model="ir.ui.view">
+    <field name="name">recurring.contract.form.nordic.source.optional</field>
+    <field name="model">recurring.contract</field>
+    <field
+      name="inherit_id"
+      ref="sponsorship_compassion.view_sponsorship_contract_form_compassion"
+    />
+    <field name="priority">99</field>
+    <field name="arch" type="xml">
+      <field name="source_id" position="attributes">
+        <attribute name="required">False</attribute>
+      </field>
+    </field>
+  </record>
+</odoo>
