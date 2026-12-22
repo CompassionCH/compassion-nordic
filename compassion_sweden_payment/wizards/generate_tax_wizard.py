@@ -19,8 +19,10 @@ from odoo.exceptions import UserError, ValidationError
 
 # Skatteverket reporting thresholds (KU65). An occasion is one day: all the
 # donor's income lines of that day are added up before the threshold applies.
+# Individuals get the tax reduction from 2000 a year, but that total includes
+# their gifts to other organisations: Skatteverket adds it up, so every
+# occasion from 200 is reported, whatever the donor's yearly total with us.
 INDIVIDUAL_MIN_PER_OCCASION = 200
-INDIVIDUAL_MIN_PER_YEAR = 2000
 # Smaller company gifts never add up to it.
 COMPANY_MIN_PER_OCCASION = 2000
 # Company gifts give a tax reduction (and are reported) from this income year.
@@ -61,14 +63,10 @@ class GenerateTaxWizard(models.TransientModel):
             )
             filename_prefix = "Tax_companies"
         else:
-            grouped_amounts = {
-                partner_id: amount
-                for partner_id, amount in self._get_paid_invoices_aggregated(
-                    groupby_fields=["partner_id", "date:day"],
-                    min_amount=INDIVIDUAL_MIN_PER_OCCASION,
-                ).items()
-                if amount >= INDIVIDUAL_MIN_PER_YEAR
-            }
+            grouped_amounts = self._get_paid_invoices_aggregated(
+                groupby_fields=["partner_id", "date:day"],
+                min_amount=INDIVIDUAL_MIN_PER_OCCASION,
+            )
             filename_prefix = "Tax"
 
         skatteverket = self._build_sweden_xml(company, grouped_amounts)
