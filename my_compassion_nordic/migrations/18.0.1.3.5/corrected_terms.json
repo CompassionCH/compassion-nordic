@@ -3,6 +3,23 @@
     [
       "model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_details_form_nordic",
       "Separate letter writer / someone else will write the letters."
-    ]
+    ],
+    [
+      "model_terms:ir.ui.view,arch_db:mail.account_security_setting_update",
+      "Dear"
+    ],
+    [
+      "model_terms:ir.ui.view,arch_db:mail.account_security_setting_update",
+      "You can safely ignore this message"
+    ],
+    [
+      "model_terms:ir.ui.view,arch_db:mail.account_security_setting_update",
+      "<span>We suggest you start by</span>"
+    ],
+    [
+      "model_terms:ir.ui.view,arch_db:mail.account_security_setting_update",
+      "Contact your administrator"
+    ],
+    ["model_terms:ir.ui.view,arch_db:mail.mail_notification_light", "Your"]
   ]
 }

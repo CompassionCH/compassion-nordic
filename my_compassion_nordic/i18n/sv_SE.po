@@ -641,3 +641,30 @@ msgid ""
 "address."
 msgstr ""
 "Fyll i brevskrivarens förnamn, efternamn och en giltig e-postadress."
+
+# Odoo's own "Password changed" e-mail (T3810): an export of this module
+# leaves these mail terms out, keep them.
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.account_security_setting_update
+msgid "Dear"
+msgstr "Kära"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.account_security_setting_update
+msgid "You can safely ignore this message"
+msgstr "Du kan bortse från detta meddelande"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.account_security_setting_update
+msgid "<span>We suggest you start by</span>"
+msgstr "<span>Börja med att</span>"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.account_security_setting_update
+msgid "Contact your administrator"
+msgstr "Kontakta oss"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_notification_light
+msgid "Your"
+msgstr "Gäller:"
