@@ -90,6 +90,13 @@ class TestSwedenTaxFile(TransactionCase):
                 "social_sec_nr": personnummer(date(1979, 5, 4), 123),
             }
         )
+        cls.small_gifts = partners.create(
+            {
+                "name": "T3700 Small gifts",
+                "ref": "T3700-4",
+                "social_sec_nr": personnummer(date(1985, 7, 21), 789),
+            }
+        )
         cls.split_day = partners.create(
             {
                 "name": "T3700 Split day",
@@ -130,6 +137,7 @@ class TestSwedenTaxFile(TransactionCase):
                 (cls.below_year, 900),
                 (cls.split_day, 150),
                 (cls.split_day, 150),  # 300 that day: above 200 only together
+                (cls.small_gifts, 150),
                 (cls.company_ok, 2500),
                 (cls.company_small, 1500),
                 (cls.company_bad, 5000),
@@ -139,7 +147,8 @@ class TestSwedenTaxFile(TransactionCase):
             2,
             [
                 (cls.adult, 1100),  # 2100 a year
-                (cls.below_year, 900),  # 1800 a year
+                (cls.below_year, 900),  # 1800 a year: still reported
+                (cls.small_gifts, 150),  # never 200 in a day
                 (cls.split_day, 1900),  # 2200 a year with day 1
                 (cls.company_ok, 1999),  # below 2000 that day
                 (cls.company_small, 1500),  # 3000 a year, never 2000 a day
@@ -213,11 +222,14 @@ class TestSwedenTaxFile(TransactionCase):
             result,
             {
                 self.adult.social_sec_nr.replace("-", ""): "2100",
+                self.below_year.social_sec_nr.replace("-", ""): "1800",
                 self.split_day.social_sec_nr.replace("-", ""): "2200",
             },
         )
         self.assertEqual(self._state(self.adult), "valid")
-        self.assertFalse(self._state(self.below_year), "Below 2000 a year")
+        # Skatteverket adds up the yearly 2000 over all organisations
+        self.assertEqual(self._state(self.below_year), "valid")
+        self.assertFalse(self._state(self.small_gifts), "Never 200 in a day")
         self.assertFalse(self._state(self.company_ok))
 
     def test_accountant_without_settings_access(self):

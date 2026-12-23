@@ -28,7 +28,7 @@
 {
     "name": "MyCompassion Nordic",
     "summary": "Nordic data & customisation for the my_compassion sponsor portal",
-    "version": "18.0.1.3.3",
+    "version": "18.0.1.3.5",
     "license": "AGPL-3",
     "author": "Compassion Switzerland",
     "website": "https://github.com/CompassionCH/compassion-nordic",
@@ -51,6 +51,7 @@
         "views/my2_new_sponsorship_plan.xml",
         "views/my2_sponsor_child_links.xml",
         "views/res_config_settings_view.xml",
+        "views/sponsorship_contract_view.xml",
     ],
     "assets": {
         "web.assets_frontend": [
