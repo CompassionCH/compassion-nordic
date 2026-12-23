@@ -298,7 +298,7 @@ Nordic version of the post-payment sponsor details form.
   </template>
   <!-- The sign-up step's e-mail field needs no hint below it. -->
   <template
-    id="my2_new_sponsorship_wizard_fast_checkout_nordic"
+    id="my2_new_sponsorship_wizard_fast_checkout_no_hint_nordic"
     inherit_id="my_compassion.my2_new_sponsorship_wizard_fast_checkout"
     name="New Sponsorship Fast Checkout - Nordic"
     priority="99"
