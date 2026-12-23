@@ -616,7 +616,7 @@ msgstr "Namn"
 #. module: my_compassion_nordic
 #: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_details_form_nordic
 msgid "Separate letter writer / someone else will write the letters."
-msgstr "Separat brevskrivare / någon annan ska sköta brevskrivningen."
+msgstr "Lägg till separat brevskrivare"
 
 #. module: my_compassion_nordic
 #: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_details_form_nordic
