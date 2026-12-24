@@ -47,6 +47,7 @@
         "data/portal_invitation.xml",
         "views/payment_provider_view.xml",
         "views/res_company_view.xml",
+        "views/my2_giving_limits.xml",
         "views/my2_new_sponsorship_details.xml",
         "views/my2_new_sponsorship_plan.xml",
         "views/my2_sponsor_child_links.xml",

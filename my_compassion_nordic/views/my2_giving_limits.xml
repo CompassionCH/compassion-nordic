@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The gift limits, in their popup and on the donation form, without the
+     invitation to get in touch about a large donation (T3810). The phone
+     number and e-mail address stay. -->
+<odoo>
+  <template
+    id="my2_giving_limits_modal_nordic"
+    inherit_id="my_compassion.GivingLimitsModalComponent"
+    name="Giving Limits Modal - Nordic"
+    priority="99"
+  >
+    <xpath
+      expr="//t[@t-call='my_compassion.GivingLimitsTableComponent']/../following-sibling::div[1]"
+      position="replace"
+    />
+  </template>
+  <template
+    id="my2_donation_form_limits_info_nordic"
+    inherit_id="my_compassion.DonationFormLimitsInfo"
+    name="Donation Form Limits Info - Nordic"
+    priority="99"
+  >
+    <xpath
+      expr="//t[@t-call='my_compassion.GivingLimitsTableComponent']/following-sibling::div/div[1]"
+      position="replace"
+    />
+  </template>
+</odoo>
