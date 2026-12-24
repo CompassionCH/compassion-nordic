@@ -81,6 +81,28 @@ Nordic version of the post-payment sponsor details form.
       position="replace"
     />
   </template>
+  <!-- A logged-in sponsor whose new sponsorship joins their Autogiro is told
+       so under the title, and when it is debited (T3810). -->
+  <template
+    id="my2_new_sponsorship_thank_you_autogiro_nordic"
+    inherit_id="my_compassion.my2_new_sponsorship_thank_you_page"
+    name="New Sponsorship Thank You Autogiro - Nordic"
+    priority="99"
+  >
+    <xpath
+      expr="//t[@t-call='my_compassion.my2_new_sponsorship_thank_you_title']/.."
+      position="after"
+    >
+      <div
+        t-if="not request.env.user._is_public() and sponsorship._my2_joins_existing_autogiro()"
+        class="mx-4 mb-4 p-4 rounded-lg bg-high-eggshell tiny-text text-mid-grey"
+      >
+        The sponsorship amount for <t
+          t-out="sponsorship.child_id.preferred_name"
+        /> will be added to your existing Autogiro. The Autogiro is debited on the 26th of each month, or on the next working day if the 26th is a public holiday.
+      </div>
+    </xpath>
+  </template>
   <template
     id="my2_new_sponsorship_details_form_nordic"
     inherit_id="my_compassion.my2_new_sponsorship_details_form"

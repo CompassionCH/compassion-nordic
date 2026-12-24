@@ -642,6 +642,21 @@ msgid ""
 msgstr ""
 "Fyll i brevskrivarens förnamn, efternamn och en giltig e-postadress."
 
+#. module: my_compassion_nordic
+#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_thank_you_autogiro_nordic
+msgid "The sponsorship amount for"
+msgstr "Fadderpengen för"
+
+#. module: my_compassion_nordic
+#: model_terms:ir.ui.view,arch_db:my_compassion_nordic.my2_new_sponsorship_thank_you_autogiro_nordic
+msgid ""
+"will be added to your existing Autogiro. The Autogiro is debited on the 26th "
+"of each month, or on the next working day if the 26th is a public holiday."
+msgstr ""
+"kommer att läggas till på ditt befintliga autogiro. Autogirodragningen sker "
+"den 26:e varje månad, eller nästkommande vardag om den 26:e infaller på en "
+"helgdag."
+
 # Odoo's own "Password changed" e-mail (T3810): an export of this module
 # leaves these mail terms out, keep them.
 #. module: mail

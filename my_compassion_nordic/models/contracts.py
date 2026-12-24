@@ -40,6 +40,18 @@ class RecurringContract(models.Model):
         )
         return config or super()._my2_portal_invitation_config()
 
+    def _my2_joins_existing_autogiro(self):
+        """Whether this sponsorship is collected through an Autogiro the
+        sponsor already has. Without a valid mandate there is none yet."""
+        self.ensure_one()
+        sponsorship = self.sudo()
+        partner = sponsorship.partner_id.with_company(sponsorship.company_id)
+        # the method belongs to compassion_sweden_payment, not a dependency
+        return bool(
+            sponsorship.payment_mode_id.payment_method_id.code == "sweden_direct_debit"
+            and partner.valid_mandate_id
+        )
+
     # === Post-payment details form ===
 
     def _my2_details_mandatory(self):
